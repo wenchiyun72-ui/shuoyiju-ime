@@ -48,8 +48,9 @@ public class ModelSettingsActivity extends Activity {
         note.setTextSize(15);
         note.setText("中文模型已内置，其他语言点「下载」后自动导入，再点「切换」使用，"
                 + "下次开始说话时生效。\n"
-                + "只有点下载时才联网（从 TinyASR 官方模型库 Hugging Face 下载，"
-                + "每个约 30–38 MB），识别本身完全离线。\n"
+                + "点下载时才联网（从 TinyASR 官方模型库 Hugging Face 下载，"
+                + "每个约 30–38 MB），识别本身完全离线；"
+                + "App 联网仅用于下载模型与检查更新。\n"
                 + "同一语言包的几种语言（如英语/西班牙语）下载一次即可共用。\n");
         root.addView(note);
 
