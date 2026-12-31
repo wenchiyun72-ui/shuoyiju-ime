@@ -1,0 +1,24 @@
+# models (download separately, see README)
+*.tzf
+*.tzf.gz
+*.onnx
+*.onnx.gz
+app/assets/models/
+
+# build outputs
+app/build/
+*.apk
+*.idsig
+*.dex
+*.class
+
+# signing keys - never commit
+*.keystore
+*.jks
+*.pem
+*.key
+
+# toolchain / local
+toolchain/
+downloads/
+.DS_Store
