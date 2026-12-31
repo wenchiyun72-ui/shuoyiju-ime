@@ -32,7 +32,7 @@ public class MainActivity extends Activity {
 
         TextView intro = new TextView(this);
         intro.setTextSize(16);
-        intro.setText("离线语音输入法，识别在手机本地完成，不上传。只有在「语音模型」里点下载其他语言时才联网。\n\n"
+        intro.setText("离线语音输入法，识别在手机本地完成，不上传。联网仅用于下载语音模型与检查更新。\n\n"
                 + "使用步骤：\n"
                 + "1. 点下面按钮授予麦克风权限\n"
                 + "2. 点“打开输入法设置”，启用“说一句”\n"
@@ -112,6 +112,11 @@ public class MainActivity extends Activity {
         about.setOnClickListener(v -> startActivity(new Intent(this, AboutActivity.class)));
         root.addView(about);
 
+        Button checkUpdate = new Button(this);
+        checkUpdate.setText("检查更新");
+        checkUpdate.setOnClickListener(v -> UpdateChecker.checkManually(this));
+        root.addView(checkUpdate);
+
         TextView testLabel = new TextView(this);
         testLabel.setText("\n在这里试一试（点输入框，切到本输入法后说话）：");
         root.addView(testLabel);
@@ -124,6 +129,9 @@ public class MainActivity extends Activity {
         scroll.addView(root);
         setContentView(scroll);
         updateStatus();
+        // Daily silent update check; only prompts if a newer
+        // release exists on GitHub (v19).
+        UpdateChecker.checkAutomatically(this);
     }
 
     @Override
