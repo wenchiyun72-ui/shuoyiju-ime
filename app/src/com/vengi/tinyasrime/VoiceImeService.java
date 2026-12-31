@@ -156,6 +156,10 @@ public class VoiceImeService extends InputMethodService {
     // keyboard (tap = paste all); history kept locally for the 粘贴 page.
     private static final String CLIP_PREFS = "clipboard_history";
     private static final String CLIP_KEY = "items";
+    // v18: hash of the clipboard text last pasted via the top strip.
+    // That same content is not offered again; a new copy (different
+    // content) shows the strip again. History （粘贴 page) unaffected.
+    private static final String CLIP_STRIP_DISMISSED_KEY = "strip_dismissed_hash";
     private static final String FAV_KEY = "favorites";
     private static final int CLIP_MAX_ITEMS = 50;
     private static final int CLIP_MAX_CHARS = 10000;
@@ -430,14 +434,34 @@ public class VoiceImeService extends InputMethodService {
         } catch (Exception ignored) {}
     }
 
+    /** SHA-256 hex of clipboard text, for the v18 strip-dismissed mark. */
+    private String clipTextHash(String text) {
+        try {
+            byte[] digest = java.security.MessageDigest.getInstance("SHA-256")
+                    .digest(text.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            StringBuilder sb = new StringBuilder(digest.length * 2);
+            for (byte b : digest) sb.append(String.format("%02x", b));
+            return sb.toString();
+        } catch (Exception e) {
+            return String.valueOf(text.hashCode());
+        }
+    }
+
     /**
      * Top strip of the full keyboard: the just-copied content previewed
      * across the whole bar; one tap pastes the full text. Hidden when
      * the clipboard is empty (no placeholder, keyboard keeps its height).
+     * v18: also hidden once this exact content has been pasted via the
+     * strip, so one copy is only offered once; copying something new
+     * (different content) brings the strip back.
      */
     private View clipboardStrip() {
         final String text = readClipboardText();
         if (text == null) return null;
+        final String hash = clipTextHash(text);
+        String dismissed = getSharedPreferences(CLIP_PREFS, MODE_PRIVATE)
+                .getString(CLIP_STRIP_DISMISSED_KEY, null);
+        if (hash.equals(dismissed)) return null;
         Button b = new Button(this);
         b.setAllCaps(false);
         b.setText("\uD83D\uDCCB " + text.replace('\n', ' '));
@@ -457,8 +481,17 @@ public class VoiceImeService extends InputMethodService {
         lp.leftMargin = dp(3); lp.rightMargin = dp(3);
         lp.topMargin = dp(2); lp.bottomMargin = dp(2);
         b.setLayoutParams(lp);
-        b.setOnClickListener(v -> { vibrate(15); commitRaw(text); });
+        b.setOnClickListener(v -> {
+            vibrate(15);
+            // v18: remember this content as already pasted and hide the
+            // strip right away; it only returns for a new copy.
+            getSharedPreferences(CLIP_PREFS, MODE_PRIVATE).edit()
+                    .putString(CLIP_STRIP_DISMISSED_KEY, hash).apply();
+            v.setVisibility(View.GONE);
+            commitRaw(text);
+        });
         // Long-press the strip: save current copied content into 常用.
+        // (v18: long-press neither pastes nor hides the strip.)
         b.setOnLongClickListener(v -> {
             vibrate(25);
             addToFavorites(text);
