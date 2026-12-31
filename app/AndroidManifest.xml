@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.vengi.tinyasrime"
+    android:versionCode="17"
+    android:versionName="17.0">
+
+    <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Only used when the user taps download in voice-model settings. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <application
+        android:label="说一句"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:extractNativeLibs="true"
+        android:allowBackup="false">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:label="说一句">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".ModelSettingsActivity"
+            android:exported="false"
+            android:label="语音模型" />
+
+        <activity
+            android:name=".AboutActivity"
+            android:exported="false"
+            android:label="关于 / 意见反馈" />
+
+        <activity
+            android:name=".FavoriteEditActivity"
+            android:exported="false"
+            android:label="添加常用" />
+
+        <service
+            android:name=".VoiceImeService"
+            android:label="说一句"
+            android:permission="android.permission.BIND_INPUT_METHOD"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.view.InputMethod" />
+            </intent-filter>
+            <meta-data
+                android:name="android.view.im"
+                android:resource="@xml/method" />
+        </service>
+    </application>
+</manifest>
